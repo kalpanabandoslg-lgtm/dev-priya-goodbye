@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:#000;
+  color:#fff;
+  font-family:'Segoe UI',sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* Popup */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.95);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  z-index:10;
+  animation:fadeIn 2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.shayari{
+  font-size:18px;
+  line-height:1.8;
+  padding:20px;
+}
+
+/* Button */
+.btn{
+  margin-top:20px;
+  padding:10px 22px;
+  border:none;
+  border-radius:22px;
+  background:#e91e63;
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+}
+
+/* Scene */
+#scene{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+  animation:fadeIn 2s ease;
+}
+
+#scene img{
+  width:85%;
+  max-width:340px;
+  border-radius:18px;
+  box-shadow:0 0 40px rgba(255,255,255,.2);
+}
+
+.overlay{
+  position:absolute;
+  top:8%;
+  padding:20px;
+  font-size:17px;
+  line-height:1.7;
+  text-shadow:0 0 10px #000;
+}
+
+/* Rain */
+.rain{
+  position:fixed;
+  top:-20px;
+  width:2px;
+  height:20px;
+  background:rgba(255,255,255,.4);
+  animation:rain linear infinite;
+}
+@keyframes rain{to{transform:translateY(110vh)}}
+
+/* Tear */
+.tear{
+  position:fixed;
+  top:-30px;
+  font-size:18px;
+  animation:tear linear infinite;
+}
+@keyframes tear{to{transform:translateY(110vh)}}
+
+/* Candle */
+.candle{
+  font-size:40px;
+  animation:flicker 1.2s infinite alternate;
+}
+@keyframes flicker{
+  from{opacity:.6;transform:scale(1)}
+  to{opacity:1;transform:scale(1.05)}
+}
+
+/* Fade to black */
+#blackout{
+  position:fixed;
+  inset:0;
+  background:#000;
+  opacity:0;
+  z-index:20;
+  transition:opacity 3s ease;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Audio -->
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="heartbeat" loop>
+  <source src="heartbeat.mp3" type="audio/mpeg">
+</audio>
+
+<!-- POPUP 1 -->
+<div class="popup" id="popup1">
+  <div>
+    <div class="shayari">
+      <br><br>
+          ,<br>
+          <br>
+         
+    </div>
+    <button class="btn" onclick="startStory()">  </button>
+  </div>
+</div>
+
+<!-- IMAGE SCENE -->
+<div id="scene">
+  <div class="overlay">
+    <br><br>
+       ,<br>
+       <br>
+       ,<br>
+      
+  </div>
+  <img src="love.jpg">
+</div>
+
+<!-- FINAL POPUP -->
+<div class="popup" id="popup2" style="display:none;">
+  <div>
+    <div class="shayari">
+      <br><br>
+         <br>
+       <br>
+       
+    </div>
+    <div class="candle"></div>
+  </div>
+</div>
+
+<div id="blackout"></div>
+
+<script>
+function vibrate(p=[200]){
+  if(navigator.vibrate) navigator.vibrate(p);
+}
+
+/* Rain & Tears */
+function startRain(){
+  for(let i=0;i<80;i++){
+    let r=document.createElement("div");
+    r.className="rain";
+    r.style.left=Math.random()*100+"vw";
+    r.style.animationDuration=(2+Math.random()*3)+"s";
+    document.body.appendChild(r);
+  }
+}
+function startTears(){
+  for(let i=0;i<15;i++){
+    let t=document.createElement("div");
+    t.className="tear";
+    t.innerHTML="";
+    t.style.left=Math.random()*100+"vw";
+    t.style.animationDuration=(4+Math.random()*4)+"s";
+    document.body.appendChild(t);
+  }
+}
+
+/* Heartbeat fade + vibration sync */
+function startHeartbeat(){
+  const hb=document.getElementById("heartbeat");
+  hb.volume=0.5;
+  hb.play();
+
+  let vib=setInterval(()=>vibrate([80,120]),900);
+
+  setTimeout(()=>{
+    let fade=setInterval(()=>{
+      hb.volume=Math.max(0,hb.volume-0.025);
+      if(hb.volume<=0){
+        hb.pause();
+        clearInterval(fade);
+        clearInterval(vib);
+      }
+    },300);
+  },12000);
+}
+
+/* STORY  total ~20 seconds */
+function startStory(){
+  vibrate([300,150,300]);
+  document.getElementById("popup1").style.display="none";
+
+  document.getElementById("music").play();
+  startHeartbeat();
+  startRain();
+  startTears();
+
+  // show image at 6s
+  setTimeout(()=>{
+    document.getElementById("scene").style.display="flex";
+  },6000);
+
+  // hide image, show final popup at 14s
+  setTimeout(()=>{
+    document.getElementById("scene").style.display="none";
+    document.getElementById("popup2").style.display="flex";
+  },14000);
+
+  // black fade at 18s
+  setTimeout(()=>{
+    document.getElementById("blackout").style.opacity="1";
+  },18000);
+}
+</script>
+
+</body>
+</html>
